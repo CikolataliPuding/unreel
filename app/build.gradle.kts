@@ -1,11 +1,12 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
 }
 
 android {
     namespace = "com.unreel"
-    compileSdk = 34
+    // compileSdk: hangi API'lere karşı derlediğimiz (SDK'da kurulu en yeni platform).
+    // targetSdk: uygulamanın hangi sürüm davranışlarını kabul ettiği; bilinçli olarak 34'te tutuyoruz.
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.unreel"
@@ -34,13 +35,10 @@ android {
         }
     }
 
+    // Kotlin'in jvmTarget'ı built-in Kotlin'de buradaki targetCompatibility'den otomatik alınır.
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = "17"
     }
 }
 
