@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Unreel</string>
+    <string name="status_on">Protection is on</string>
+    <string name="status_off">Protection is off. Turn on Unreel in Accessibility settings.</string>
+    <string name="open_accessibility_settings">Open Accessibility settings</string>
+    <string name="service_label">Unreel</string>
+    <string name="service_description">Blocks Instagram Reels and YouTube Shorts. Screen content is processed only on this device and never leaves it.</string>
+</resources>

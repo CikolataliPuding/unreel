@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_on">Koruma açık</string>
+    <string name="status_off">Koruma kapalı. Erişilebilirlik ayarlarından Unreel\'i açın.</string>
+    <string name="open_accessibility_settings">Erişilebilirlik ayarlarını aç</string>
+    <string name="service_description">Instagram Reels ve YouTube Shorts\'u engeller. Ekran içeriği sadece bu cihazda işlenir, dışarı çıkmaz.</string>
+</resources>

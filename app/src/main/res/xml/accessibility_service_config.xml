@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  packageNames: Sistem sadece bu uygulamalardan olay gönderir. Hem pil tasarrufu hem gizlilik:
+  diğer uygulamaların ekran içeriği servise hiç ulaşmaz.
+  flagReportViewIds: Olmazsa düğümlerin view ID'leri (getViewIdResourceName) boş gelir.
+  flagIncludeNotImportantViews: "önemsiz" işaretli kapsayıcılar da ağaçta görünür; tespit için gerekli olabilir.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagReportViewIds|flagIncludeNotImportantViews"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/service_description"
+    android:notificationTimeout="100"
+    android:packageNames="com.instagram.android,com.google.android.youtube" />
