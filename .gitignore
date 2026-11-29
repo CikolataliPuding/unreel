@@ -1,0 +1,17 @@
+# Gradle / derleme çıktıları
+.gradle/
+build/
+**/build/
+
+# Yerel makineye özel
+local.properties
+*.iml
+.idea/
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# İmzalama anahtarları asla commit'lenmez
+*.jks
+*.keystore
