@@ -1,0 +1,5 @@
+# Satır sonları: Windows'ta core.autocrlf CRLF'ye çevirir; kabuk betiği CRLF ile çalışmaz.
+* text=auto
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
