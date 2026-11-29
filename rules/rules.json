@@ -1,0 +1,35 @@
+{
+  "_comment": "verified=false olan gruplardaki değerler cihazda hata ayıklama moduyla doğrulanmalı. viewIds bilerek boş: tahmin edilen ID yazılmaz.",
+  "schemaVersion": 1,
+  "rulesVersion": 1,
+  "apps": {
+    "com.instagram.android": {
+      "tab": {
+        "viewIds": [],
+        "descriptions": ["Reels"],
+        "texts": ["Reels"],
+        "verified": false
+      },
+      "viewer": {
+        "viewIds": [],
+        "descriptions": [],
+        "texts": [],
+        "verified": false
+      }
+    },
+    "com.google.android.youtube": {
+      "tab": {
+        "viewIds": [],
+        "descriptions": ["Shorts"],
+        "texts": ["Shorts"],
+        "verified": false
+      },
+      "viewer": {
+        "viewIds": [],
+        "descriptions": [],
+        "texts": [],
+        "verified": false
+      }
+    }
+  }
+}
