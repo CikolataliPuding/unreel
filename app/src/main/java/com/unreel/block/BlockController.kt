@@ -1,0 +1,82 @@
+package com.unreel.block
+
+/** Servisin uygulayacağı işler. Durum makinesi sadece karar verir, kendisi ekrana dokunmaz. */
+sealed interface BlockAction {
+    data object ShowCurtain : BlockAction
+    /** [attempt]: kaçıncı geri basma (1'den başlar). */
+    data class PressBack(val attempt: Int) : BlockAction
+    data class HideCurtain(val reason: HideReason) : BlockAction
+    /** [delayMs] sonra yeniden tara ve [BlockController.onTimer]'ı çağır. */
+    data class ScheduleCheck(val delayMs: Long) : BlockAction
+}
+
+enum class HideReason {
+    /** Tarama görüntüleyicinin kapandığını gördü. */
+    CLOSED,
+    /** Uzun süredir "açık" görülmedi (örn. kullanıcı ana ekrana döndü, olay gelmiyor). */
+    TIMEOUT,
+}
+
+/**
+ * Reels/Shorts görüntüleyicisi açılınca ne yapılacağına karar veren durum makinesi.
+ * Saf Kotlin: zamanı parametre olarak alır, bilgisayarda test edilir.
+ *
+ * Akış:
+ * 1. Görüntüleyici açık görüldü → perde + geri + kısa süre sonra kontrol.
+ * 2. Kontrolde hâlâ açık → tekrar geri (en fazla [maxBacks] kez; sonsuz geri döngüsü olmasın).
+ * 3. Kapandığı görüldü → perde kalkar.
+ * 4. [holdMs] boyunca "açık" görülmediyse perde yine kalkar. Kullanıcı ana ekrana dönerse
+ *    servise olay gelmez ve "kapandı" hiç görülmez; perde ana ekranı kaplı bırakmamalı.
+ */
+class BlockController(
+    private val retryMs: Long = 600,
+    private val maxBacks: Int = 3,
+    private val holdMs: Long = 1500,
+) {
+    var curtainShown = false
+        private set
+    private var backs = 0
+    private var lastOpenAt = 0L
+
+    /** Her taramadan sonra çağrılır. */
+    fun onDetection(viewerOpen: Boolean, now: Long): List<BlockAction> {
+        if (viewerOpen) {
+            lastOpenAt = now
+            if (curtainShown) return emptyList() // zaten ilgileniyoruz; kararı zamanlayıcı verir
+            curtainShown = true
+            backs = 1
+            return listOf(BlockAction.ShowCurtain, BlockAction.PressBack(1), BlockAction.ScheduleCheck(retryMs))
+        }
+        if (!curtainShown) return emptyList()
+        reset()
+        return listOf(BlockAction.HideCurtain(HideReason.CLOSED))
+    }
+
+    /**
+     * Planlanan kontrol zamanı geldiğinde çağrılır. Servis önce yeniden tarar ([onDetection]),
+     * sonra bunu çağırır; böylece karar en güncel duruma göre verilir.
+     */
+    fun onTimer(now: Long): List<BlockAction> {
+        if (!curtainShown) return emptyList()
+
+        val sinceOpen = now - lastOpenAt
+        if (sinceOpen >= holdMs) {
+            reset()
+            return listOf(BlockAction.HideCurtain(HideReason.TIMEOUT))
+        }
+
+        val actions = mutableListOf<BlockAction>()
+        if (backs < maxBacks) {
+            backs++
+            actions += BlockAction.PressBack(backs)
+        }
+        // Emniyet süresinin dolacağı anı kaçırmamak için kontrolü ona göre planla.
+        actions += BlockAction.ScheduleCheck(minOf(retryMs, holdMs - sinceOpen))
+        return actions
+    }
+
+    private fun reset() {
+        curtainShown = false
+        backs = 0
+    }
+}
