@@ -1,5 +1,5 @@
 {
-  "_comment": "verified=true: değerler hata ayıklama dökümüyle cihazda görüldü (OPPO Reno2 Z, Android 11, TR arayüz, 2026-11-30). EN arayüz ve ikinci cihaz henüz denenmedi. YouTube alt menü düğmelerinin view ID'si yok; orada tek sinyal açıklama.",
+  "_comment": "verified=true: değerler hata ayıklama dökümüyle cihazda görüldü (2026-11-30): OPPO Reno2 Z / Android 11 / TR ve Xiaomi 23090RA98G / Android 13 / EN, iki dilde de aynı. YouTube alt menü düğmelerinin view ID'si yok; tek sinyal açıklama. DİKKAT: YouTube ana sayfasındaki Shorts rafı başlığı da desc=\"Shorts\" taşıyor (tıklanamaz ViewGroup); sekme eşleşmesi ek koşul (tıklanabilirlik / alt menü) istemeli.",
   "schemaVersion": 1,
   "rulesVersion": 2,
   "apps": {

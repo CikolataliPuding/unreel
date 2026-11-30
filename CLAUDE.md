@@ -83,8 +83,8 @@ sadece kısa video bölümleri ulaşılamaz hale gelir.
 
 | Cihaz | Android | Dil | Sahibi |
 |---|---|---|---|
-| _doldurulacak_ | | | |
-| _doldurulacak_ | | | |
+| OPPO Reno2 Z (CPH1951), ColorOS | 11 | TR | Egemen |
+| Xiaomi 23090RA98G (Redmi Note 13 Pro+), HyperOS/MIUI | 13 | EN | Arkadaş |
 
 Her aşamada kontrol edilecek giriş yolları: alt menü sekmesi, akış, Keşfet, DM linki, bildirim,
 profildeki Reels sekmesi, YouTube ana sayfa Shorts rafı, dışarıdan açılan link.
