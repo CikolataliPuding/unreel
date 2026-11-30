@@ -59,7 +59,8 @@ sadece kısa video bölümleri ulaşılamaz hale gelir.
   Türkçe ve İngilizce arayüz birlikte desteklenir.
 - **Hata ayıklama modu:** Debug sürümde ekran ağacı logcat'e yazılır ve overlay'ler renkli görünür.
   Yeni bir arayüz değişikliği bu modla dakikalar içinde incelenebilmeli.
-- **Performans:** `TYPE_WINDOW_CONTENT_CHANGED` çok sık gelir; taramalar debounce edilir.
+- **Performans:** `TYPE_WINDOW_CONTENT_CHANGED` çok sık gelir; taramalar seyreltilir (throttle, en fazla 200 ms'de bir).
+  Debounce değil: akışta oynayan video olayları hiç susturmaz, debounce taramayı hiç yapmazdı.
   Ekran değişiminde (`TYPE_WINDOW_STATE_CHANGED`) beklemeden taranır.
 - **Temizlik:** Kullanıcı hedef uygulamalardan çıktığında tüm overlay'ler kaldırılır.
 
