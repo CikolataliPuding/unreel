@@ -25,15 +25,23 @@ data class Detection(val viewerMatch: String?, val tabs: List<Bounds>) {
  * - Sadece görünür düğümler sayılır (Instagram'da Reels açıkken ana akış ağaçta gizli olarak kalıyor).
  * - Açıklama/metin TAM eşleşmeli ("Reels tepsi kapsayıcısı" gibi açıklamalar "içeriyor" ile yanlış tetiklerdi).
  * - Büyük/küçük harf ve baştaki/sondaki boşluklar önemsenmez; view ID ise birebir karşılaştırılır.
+ * - Görüntüleyici ekranın en az yarısını kaplamalı: küçük pencerede (resim içinde resim) oynayan
+ *   Shorts sayılmaz. Sayılsaydı perde ana ekranın üstüne açılırdı (OPPO'da yaşandı).
  */
 object ScreenMatcher {
+
+    /** Görüntüleyicinin ekran alanına oranı en az bu kadar olmalı. Gerçek görüntüleyici ~%85 kaplıyor. */
+    const val MIN_VIEWER_SCREEN_RATIO = 0.5
 
     /**
      * Ağacın tamamını gezmek yerine [search] ile aday düğümleri bulur, kurallarımızı sadece onlara uygular.
      * Görüntüleyici için ilk eşleşmede durulur; sekmelerin hepsi toplanır.
+     *
+     * @param screen ekranın boyutu. Verilirse, ondan çok küçük görüntüleyici adayları elenir.
      */
-    fun detect(search: NodeSearch, rules: AppRules): Detection {
+    fun detect(search: NodeSearch, rules: AppRules, screen: Bounds? = null): Detection {
         val viewerMatch = candidates(search, rules.viewer)
+            .filter { screen == null || it.bounds.area >= screen.area * MIN_VIEWER_SCREEN_RATIO }
             .firstNotNullOfOrNull { matchReason(it, rules.viewer) }
         // Aynı sekme hem ID'sinden hem açıklamasından bulunabilir → konumları tekrarsız topla.
         val tabs = candidates(search, rules.tab)

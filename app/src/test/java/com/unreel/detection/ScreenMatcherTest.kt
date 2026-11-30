@@ -58,6 +58,35 @@ class ScreenMatcherTest {
         override fun byText(text: String) = inner.byText(text).also { calls++ }
     }
 
+    private val screen = Bounds(0, 0, 1080, 2340)
+
+    @Test
+    fun `tam boyutlu goruntuleyici ekran boyutu verilince de sayilir`() {
+        // OPPO dökümündeki gerçek konum: ekranın ~%84'ü.
+        val tree = node(children = listOf(
+            node(viewId = "com.instagram.android:id/clips_viewer_container", bounds = Bounds(0, 96, 1080, 2064))
+        ))
+
+        assertTrue(ScreenMatcher.detect(TreeNodeSearch(tree), instagram, screen).viewerOpen)
+    }
+
+    @Test
+    fun `kucuk pencerede oynayan goruntuleyici sayilmaz`() {
+        // Resim içinde resim: ekranın köşesinde küçük bir pencere.
+        val pip = node(children = listOf(
+            node(viewId = "com.google.android.youtube:id/reel_recycler", bounds = Bounds(600, 1500, 1040, 2280))
+        ))
+
+        assertFalse(ScreenMatcher.detect(TreeNodeSearch(pip), youtube, screen).viewerOpen)
+    }
+
+    @Test
+    fun `sekmeler boyuttan etkilenmez`() {
+        val tree = node(children = listOf(instagramTab))
+
+        assertEquals(1, ScreenMatcher.detect(TreeNodeSearch(tree), instagram, screen).tabs.size)
+    }
+
     @Test
     fun `ayni sekme ID ve aciklamadan bulunsa da bir kez sayilir`() {
         assertEquals(listOf(Bounds(216, 2064, 432, 2208)), detect(node(children = listOf(instagramTab)), instagram).tabs)

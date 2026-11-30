@@ -23,6 +23,9 @@ data class NodeSnapshot(
 
 /** Ekran koordinatlarında bir dikdörtgen. Sekme kilidi overlay'i bu sayılarla konumlanacak. */
 data class Bounds(val left: Int, val top: Int, val right: Int, val bottom: Int) {
+    /** Alan (piksel²). Ters ya da boş dikdörtgende 0. */
+    val area: Long get() = maxOf(0, right - left).toLong() * maxOf(0, bottom - top)
+
     /** Dökümde görünen biçim: "[sol,üst,sağ,alt]". */
     override fun toString() = "[$left,$top,$right,$bottom]"
 }

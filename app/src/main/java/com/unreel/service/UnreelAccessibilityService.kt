@@ -25,6 +25,7 @@ import com.unreel.rules.Rules
 import com.unreel.rules.RulesException
 import com.unreel.rules.RulesRepository
 import com.unreel.screen.AccessibilityNodeSearch
+import com.unreel.screen.Bounds
 import com.unreel.screen.NodeSnapshots
 import com.unreel.screen.TreeSnapshot
 
@@ -114,7 +115,7 @@ class UnreelAccessibilityService : AccessibilityService() {
             val appRules = packageName?.let { rules?.apps?.get(it) }
             val search = AccessibilityNodeSearch(root)
             val detection = if (appRules != null) {
-                ScreenMatcher.detect(search, appRules)
+                ScreenMatcher.detect(search, appRules, screenBounds())
             } else {
                 Detection(viewerMatch = null, tabs = emptyList())
             }
@@ -128,6 +129,15 @@ class UnreelAccessibilityService : AccessibilityService() {
             NodeSnapshots.recycleIfNeeded(root)
             triggerEventTime = null
         }
+    }
+
+    /**
+     * Ekranın boyutu (piksel). Her taramada yeniden okunur: telefon döndürülünce değişir.
+     * Küçük pencerede oynayan görüntüleyiciyi elemek için eşleştiriciye verilir.
+     */
+    private fun screenBounds(): Bounds {
+        val metrics = resources.displayMetrics
+        return Bounds(0, 0, metrics.widthPixels, metrics.heightPixels)
     }
 
     /** Planlanan kontrol: önce güncel durumu tara, sonra durum makinesine sor. */
