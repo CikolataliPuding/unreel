@@ -1,34 +1,42 @@
 {
-  "_comment": "verified=false olan gruplardaki değerler cihazda hata ayıklama moduyla doğrulanmalı. viewIds bilerek boş: tahmin edilen ID yazılmaz.",
+  "_comment": "verified=true: değerler hata ayıklama dökümüyle cihazda görüldü (OPPO Reno2 Z, Android 11, TR arayüz, 2026-11-30). EN arayüz ve ikinci cihaz henüz denenmedi. YouTube alt menü düğmelerinin view ID'si yok; orada tek sinyal açıklama.",
   "schemaVersion": 1,
-  "rulesVersion": 1,
+  "rulesVersion": 2,
   "apps": {
     "com.instagram.android": {
       "tab": {
-        "viewIds": [],
+        "viewIds": ["com.instagram.android:id/clips_tab"],
         "descriptions": ["Reels"],
-        "texts": ["Reels"],
-        "verified": false
+        "texts": [],
+        "verified": true
       },
       "viewer": {
-        "viewIds": [],
+        "viewIds": [
+          "com.instagram.android:id/root_clips_layout",
+          "com.instagram.android:id/clips_viewer_container",
+          "com.instagram.android:id/clips_viewer_view_pager"
+        ],
         "descriptions": [],
         "texts": [],
-        "verified": false
+        "verified": true
       }
     },
     "com.google.android.youtube": {
       "tab": {
         "viewIds": [],
         "descriptions": ["Shorts"],
-        "texts": ["Shorts"],
-        "verified": false
+        "texts": [],
+        "verified": true
       },
       "viewer": {
-        "viewIds": [],
+        "viewIds": [
+          "com.google.android.youtube:id/reel_watch_fragment_root",
+          "com.google.android.youtube:id/reel_recycler",
+          "com.google.android.youtube:id/reel_player_page_container"
+        ],
         "descriptions": [],
         "texts": [],
-        "verified": false
+        "verified": true
       }
     }
   }
