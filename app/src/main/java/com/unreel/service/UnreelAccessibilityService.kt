@@ -64,13 +64,15 @@ class UnreelAccessibilityService : AccessibilityService() {
             Log.w(TAG, "Döküm yapılamadı: aktif pencere yok ($reason)")
             return
         }
+        // Paket adı recycle'dan ÖNCE okunmalı: API < 33'te recycle edilen düğümün alanları silinir.
+        val packageName = root.packageName
         val tree = try {
             NodeSnapshots.snapshot(root)
         } finally {
             NodeSnapshots.recycleIfNeeded(root)
         }
 
-        Log.d(TAG, "=== DÖKÜM paket=${root.packageName} $reason ===")
+        Log.d(TAG, "=== DÖKÜM paket=$packageName $reason ===")
         // Her satır ayrı loglanır: logcat tek mesajı ~4 KB'ta keser.
         TreeFormatter.format(tree.root).forEach { Log.d(TAG, it) }
         val cut = if (tree.truncated) " (SINIRA TAKILDI, KESİLDİ)" else ""
