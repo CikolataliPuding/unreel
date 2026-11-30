@@ -1,13 +1,18 @@
 {
-  "_comment": "verified=true: değerler hata ayıklama dökümüyle cihazda görüldü (2026-11-30): OPPO Reno2 Z / Android 11 / TR ve Xiaomi 23090RA98G / Android 13 / EN, iki dilde de aynı. YouTube alt menü düğmelerinin view ID'si yok; tek sinyal açıklama. DİKKAT: YouTube ana sayfasındaki Shorts rafı başlığı da desc=\"Shorts\" taşıyor (tıklanamaz ViewGroup); sekme eşleşmesi ek koşul (tıklanabilirlik / alt menü) istemeli.",
+  "_comment": "verified=true: değerler hata ayıklama dökümüyle cihazda görüldü (2026-11-30): OPPO Reno2 Z / Android 11 / TR ve Xiaomi 23090RA98G / Android 13 / EN, iki dilde de aynı. YouTube alt menü düğmelerinin view ID'si yok; tek sinyal açıklama. DİKKAT: YouTube ana sayfasındaki Shorts rafı başlığı da desc=\"Shorts\" taşıyor (tıklanamaz ViewGroup); bu yüzden sekme gruplarında requireClickable=true.",
   "schemaVersion": 1,
-  "rulesVersion": 2,
+  "rulesVersion": 3,
   "apps": {
     "com.instagram.android": {
       "tab": {
-        "viewIds": ["com.instagram.android:id/clips_tab"],
-        "descriptions": ["Reels"],
+        "viewIds": [
+          "com.instagram.android:id/clips_tab"
+        ],
+        "descriptions": [
+          "Reels"
+        ],
         "texts": [],
+        "requireClickable": true,
         "verified": true
       },
       "viewer": {
@@ -24,8 +29,11 @@
     "com.google.android.youtube": {
       "tab": {
         "viewIds": [],
-        "descriptions": ["Shorts"],
+        "descriptions": [
+          "Shorts"
+        ],
         "texts": [],
+        "requireClickable": true,
         "verified": true
       },
       "viewer": {

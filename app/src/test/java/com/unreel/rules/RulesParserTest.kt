@@ -51,6 +51,16 @@ class RulesParserTest {
         assertFalse(rules.apps.getValue("p").tab.verified)
     }
 
+    @Test
+    fun `requireClickable okunur, yoksa false kabul edilir`() {
+        val rules = RulesParser.parse(
+            """{ "schemaVersion": 1, "apps": { "p": { "tab": { "requireClickable": true }, "viewer": {} } } }"""
+        )
+
+        assertTrue(rules.apps.getValue("p").tab.requireClickable)
+        assertFalse(rules.apps.getValue("p").viewer.requireClickable)
+    }
+
     @Test(expected = RulesException::class)
     fun `bozuk JSON hata firlatir`() {
         RulesParser.parse("{ bu json degil")

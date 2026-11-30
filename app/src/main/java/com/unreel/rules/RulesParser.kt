@@ -55,6 +55,8 @@ object RulesParser {
             descriptions = stringList(json.optJSONArray("descriptions")),
             texts = stringList(json.optJSONArray("texts")),
             verified = json.optBoolean("verified", false),
+            // İsteğe bağlı alan: yoksa false. Eski kural dosyaları bu yüzden bozulmaz.
+            requireClickable = json.optBoolean("requireClickable", false),
         )
     }
 

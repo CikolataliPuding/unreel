@@ -30,6 +30,11 @@ data class SignalSet(
     val texts: List<String>,
     /** false ise değerler henüz gerçek cihazda doğrulanmadı. */
     val verified: Boolean,
+    /**
+     * true ise sadece tıklanabilir düğümler eşleşir. Örnek: YouTube ana sayfasındaki Shorts rafı
+     * başlığı da "Shorts" açıklaması taşır ama tıklanamaz; gerçek sekme tıklanabilir bir düğmedir.
+     */
+    val requireClickable: Boolean = false,
 ) {
     companion object {
         val EMPTY = SignalSet(emptyList(), emptyList(), emptyList(), verified = false)
