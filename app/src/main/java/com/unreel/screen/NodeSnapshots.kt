@@ -41,21 +41,29 @@ object NodeSnapshots {
                 }
             }
 
-            val rect = Rect().also { node.getBoundsInScreen(it) }
-            return NodeSnapshot(
-                className = node.className?.toString(),
-                viewId = node.viewIdResourceName,
-                text = node.text?.toString(),
-                description = node.contentDescription?.toString(),
-                bounds = Bounds(rect.left, rect.top, rect.right, rect.bottom),
-                clickable = node.isClickable,
-                visible = node.isVisibleToUser,
-                children = children,
-            )
+            return copyNode(node, children)
         }
 
         val tree = copy(root, depth = 0)
         return TreeSnapshot(tree, count, truncated)
+    }
+
+    /**
+     * Tek düğümün alanlarını kopyalar; çocuklara inmez. Hem tam ağaç dökümü hem sistem aramasından
+     * dönen aday düğümler bunu kullanır.
+     */
+    fun copyNode(node: AccessibilityNodeInfo, children: List<NodeSnapshot> = emptyList()): NodeSnapshot {
+        val rect = Rect().also { node.getBoundsInScreen(it) }
+        return NodeSnapshot(
+            className = node.className?.toString(),
+            viewId = node.viewIdResourceName,
+            text = node.text?.toString(),
+            description = node.contentDescription?.toString(),
+            bounds = Bounds(rect.left, rect.top, rect.right, rect.bottom),
+            clickable = node.isClickable,
+            visible = node.isVisibleToUser,
+            children = children,
+        )
     }
 
     /**
