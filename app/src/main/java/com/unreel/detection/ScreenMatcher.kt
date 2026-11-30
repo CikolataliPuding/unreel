@@ -3,6 +3,7 @@ package com.unreel.detection
 import com.unreel.rules.AppRules
 import com.unreel.rules.SignalSet
 import com.unreel.screen.Bounds
+import com.unreel.screen.NodeSearch
 import com.unreel.screen.NodeSnapshot
 
 /**
@@ -17,8 +18,8 @@ data class Detection(val viewerMatch: String?, val tabs: List<Bounds>) {
 }
 
 /**
- * Ekran ağacını kural dosyasındaki sinyallerle karşılaştırır. Saf Kotlin: Android'e bağımlı değil,
- * bilgisayarda test edilir.
+ * Ekrandaki düğümleri kural dosyasındaki sinyallerle karşılaştırır. Saf Kotlin: Android'e bağımlı değil,
+ * bilgisayarda test edilir (arama, [NodeSearch] arayüzünün arkasında).
  *
  * Eşleşme kuralları cihaz dökümlerinden çıktı:
  * - Sadece görünür düğümler sayılır (Instagram'da Reels açıkken ana akış ağaçta gizli olarak kalıyor).
@@ -27,19 +28,31 @@ data class Detection(val viewerMatch: String?, val tabs: List<Bounds>) {
  */
 object ScreenMatcher {
 
-    fun detect(root: NodeSnapshot, rules: AppRules): Detection {
-        var viewerMatch: String? = null
-        val tabs = mutableListOf<Bounds>()
-
-        // Ağacı tek seferde dolaşıyoruz: görüntüleyici için ilk eşleşme yeter, sekmelerin hepsini topluyoruz.
-        fun visit(node: NodeSnapshot) {
-            if (viewerMatch == null) viewerMatch = matchReason(node, rules.viewer)
-            if (matchReason(node, rules.tab) != null) tabs += node.bounds
-            for (child in node.children) visit(child)
-        }
-        visit(root)
-
+    /**
+     * Ağacın tamamını gezmek yerine [search] ile aday düğümleri bulur, kurallarımızı sadece onlara uygular.
+     * Görüntüleyici için ilk eşleşmede durulur; sekmelerin hepsi toplanır.
+     */
+    fun detect(search: NodeSearch, rules: AppRules): Detection {
+        val viewerMatch = candidates(search, rules.viewer)
+            .firstNotNullOfOrNull { matchReason(it, rules.viewer) }
+        // Aynı sekme hem ID'sinden hem açıklamasından bulunabilir → konumları tekrarsız topla.
+        val tabs = candidates(search, rules.tab)
+            .filter { matchReason(it, rules.tab) != null }
+            .map { it.bounds }
+            .distinct()
+            .toList()
         return Detection(viewerMatch, tabs)
+    }
+
+    /**
+     * Sinyallerden aday düğüm akışı. Tembel (sequence): görüntüleyici ilk ID'de bulunursa
+     * sonraki aramalar hiç yapılmaz → daha az sistem çağrısı.
+     */
+    private fun candidates(search: NodeSearch, signals: SignalSet): Sequence<NodeSnapshot> = sequence {
+        for (id in signals.viewIds) yieldAll(search.byViewId(id))
+        // Sistem araması metin ve açıklamaya birlikte bakar; aynı ifadeyi iki kez aramamak için tekilleştir.
+        val phrases = (signals.descriptions + signals.texts).distinctBy { it.lowercase() }
+        for (phrase in phrases) yieldAll(search.byText(phrase))
     }
 
     /** Düğüm sinyallere uyuyorsa hangi sinyalle uyduğunu döndürür, uymuyorsa null. */

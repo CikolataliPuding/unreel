@@ -3,7 +3,9 @@ package com.unreel.detection
 import com.unreel.rules.AppRules
 import com.unreel.rules.SignalSet
 import com.unreel.screen.Bounds
+import com.unreel.screen.NodeSearch
 import com.unreel.screen.NodeSnapshot
+import com.unreel.screen.TreeNodeSearch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -46,11 +48,51 @@ class ScreenMatcherTest {
         bounds = Bounds(216, 2064, 432, 2208),
     )
 
+    /** Kopya ağaç üzerinde, Android aramasını taklit eden arayla tespit. */
+    private fun detect(root: NodeSnapshot, rules: AppRules) = ScreenMatcher.detect(TreeNodeSearch(root), rules)
+
+    /** Kaç arama yapıldığını sayan sarmalayıcı. */
+    private class CountingSearch(private val inner: NodeSearch) : NodeSearch {
+        var calls = 0
+        override fun byViewId(viewId: String) = inner.byViewId(viewId).also { calls++ }
+        override fun byText(text: String) = inner.byText(text).also { calls++ }
+    }
+
+    @Test
+    fun `ayni sekme ID ve aciklamadan bulunsa da bir kez sayilir`() {
+        assertEquals(listOf(Bounds(216, 2064, 432, 2208)), detect(node(children = listOf(instagramTab)), instagram).tabs)
+    }
+
+    @Test
+    fun `goruntuleyici ilk ID'de bulununca diger aramalar yapilmaz`() {
+        val rules = instagram.copy(
+            viewer = instagram.viewer.copy(viewIds = listOf("a:id/first", "a:id/second", "a:id/third")),
+            tab = SignalSet.EMPTY,
+        )
+        val search = CountingSearch(TreeNodeSearch(node(children = listOf(node(viewId = "a:id/first")))))
+
+        assertTrue(ScreenMatcher.detect(search, rules).viewerOpen)
+        assertEquals(1, search.calls)
+    }
+
+    @Test
+    fun `ayni ifade aciklama ve metinde varsa bir kez aranir`() {
+        val rules = AppRules(
+            tab = SignalSet(emptyList(), listOf("Reels"), listOf("reels"), verified = true),
+            viewer = SignalSet.EMPTY,
+        )
+        val search = CountingSearch(TreeNodeSearch(node()))
+
+        ScreenMatcher.detect(search, rules)
+
+        assertEquals(1, search.calls)
+    }
+
     @Test
     fun `gorunur goruntuleyici ID'si acik sayilir`() {
         val tree = node(children = listOf(node(viewId = "com.instagram.android:id/clips_viewer_container"), instagramTab))
 
-        val detection = ScreenMatcher.detect(tree, instagram)
+        val detection = detect(tree, instagram)
 
         assertTrue(detection.viewerOpen)
         assertEquals("id=com.instagram.android:id/clips_viewer_container", detection.viewerMatch)
@@ -61,7 +103,7 @@ class ScreenMatcherTest {
     fun `gizli goruntuleyici sayilmaz`() {
         val tree = node(children = listOf(node(viewId = "com.instagram.android:id/clips_viewer_container", visible = false)))
 
-        assertFalse(ScreenMatcher.detect(tree, instagram).viewerOpen)
+        assertFalse(detect(tree, instagram).viewerOpen)
     }
 
     @Test
@@ -75,7 +117,7 @@ class ScreenMatcherTest {
             )
         )
 
-        val detection = ScreenMatcher.detect(feed, instagram)
+        val detection = detect(feed, instagram)
 
         assertFalse(detection.viewerOpen)
         assertEquals(1, detection.tabs.size)
@@ -90,7 +132,7 @@ class ScreenMatcherTest {
             )
         )
 
-        assertEquals(listOf(Bounds(244, 2520, 488, 2664)), ScreenMatcher.detect(home, youtube).tabs)
+        assertEquals(listOf(Bounds(244, 2520, 488, 2664)), detect(home, youtube).tabs)
     }
 
     @Test
@@ -120,7 +162,7 @@ class ScreenMatcherTest {
     fun `bos kural hicbir seyle eslesmez`() {
         val tree = node(viewId = "x:id/y", description = "Reels", text = "Reels", clickable = true)
 
-        val detection = ScreenMatcher.detect(tree, AppRules(SignalSet.EMPTY, SignalSet.EMPTY))
+        val detection = detect(tree, AppRules(SignalSet.EMPTY, SignalSet.EMPTY))
 
         assertFalse(detection.viewerOpen)
         assertTrue(detection.tabs.isEmpty())

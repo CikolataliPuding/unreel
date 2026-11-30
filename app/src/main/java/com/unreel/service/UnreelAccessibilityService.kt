@@ -20,6 +20,7 @@ import com.unreel.detection.ScreenMatcher
 import com.unreel.rules.Rules
 import com.unreel.rules.RulesException
 import com.unreel.rules.RulesRepository
+import com.unreel.screen.AccessibilityNodeSearch
 import com.unreel.screen.NodeSnapshots
 import com.unreel.screen.TreeSnapshot
 
@@ -27,8 +28,8 @@ import com.unreel.screen.TreeSnapshot
  * Unreel'in kalbi. Sistem bu servise sadece accessibility_service_config.xml'deki
  * paketlerden (Instagram, YouTube) gelen olayları iletir.
  *
- * Akış: olay gelir → [ScanThrottle] ne zaman taranacağına karar verir → ekran ağacı kopyalanır →
- * [ScreenMatcher] Reels/Shorts görüntüleyicisini ve sekmeleri bulur → durum değiştiyse loglanır.
+ * Akış: olay gelir → [ScanThrottle] ne zaman taranacağına karar verir → sistem aramasıyla aday düğümler
+ * alınır → [ScreenMatcher] Reels/Shorts görüntüleyicisini ve sekmeleri bulur → durum değiştiyse loglanır.
  * Bu aşamada sadece tespit var; perde/geri ve sekme kilidi sonraki oturumlarda bu sonucu kullanacak.
  */
 class UnreelAccessibilityService : AccessibilityService() {
@@ -85,27 +86,34 @@ class UnreelAccessibilityService : AccessibilityService() {
     }
 
     /**
-     * Aktif pencereyi tarar. [dumpReason] verilirse (sadece debug) aynı kopya logcat'e de dökülür.
+     * Aktif pencereyi tarar. Ağacın tamamı kopyalanmaz: sistem aramasıyla sadece aday düğümler alınır.
+     * [dumpReason] verilirse (sadece debug) ağaç ayrıca logcat'e dökülür; bu, ölçülen sürenin dışında.
      */
     private fun scan(dumpReason: String? = null) {
         val startedAt = SystemClock.uptimeMillis()
         throttle.onScanned(startedAt)
 
-        val (packageName, tree) = takeSnapshot() ?: return
-        val appRules = packageName?.let { rules?.apps?.get(it) }
-        val detection = if (appRules != null) {
-            ScreenMatcher.detect(tree.root, appRules)
-        } else {
-            Detection(viewerMatch = null, tabs = emptyList())
-        }
-        val elapsed = SystemClock.uptimeMillis() - startedAt
+        val root = rootInActiveWindow ?: return
+        try {
+            val packageName = root.packageName?.toString()
+            val appRules = packageName?.let { rules?.apps?.get(it) }
+            val search = AccessibilityNodeSearch(root)
+            val detection = if (appRules != null) {
+                ScreenMatcher.detect(search, appRules)
+            } else {
+                Detection(viewerMatch = null, tabs = emptyList())
+            }
+            val elapsed = SystemClock.uptimeMillis() - startedAt
 
-        report(packageName, detection, tree, elapsed)
-        if (dumpReason != null) dump(packageName, tree, dumpReason)
+            report(packageName, detection, search.callCount, elapsed)
+            if (dumpReason != null) dump(packageName, NodeSnapshots.snapshot(root), dumpReason)
+        } finally {
+            NodeSnapshots.recycleIfNeeded(root)
+        }
     }
 
     /** Sadece durum değişince loglar. Bu satırlar ekran içeriği değil, sadece ID/konum taşır. */
-    private fun report(packageName: String?, detection: Detection, tree: TreeSnapshot, elapsedMs: Long) {
+    private fun report(packageName: String?, detection: Detection, searchCalls: Int, elapsedMs: Long) {
         val previous = lastDetection
         val wasOpen = previous?.viewerOpen == true && lastPackage == packageName
         var changed = false
@@ -123,7 +131,7 @@ class UnreelAccessibilityService : AccessibilityService() {
             changed = true
         }
         if (changed && BuildConfig.DEBUG) {
-            Log.d(TAG, "Tarama ${elapsedMs} ms, düğüm=${tree.nodeCount}")
+            Log.d(TAG, "Tarama ${elapsedMs} ms, arama=$searchCalls")
         }
 
         lastPackage = packageName
