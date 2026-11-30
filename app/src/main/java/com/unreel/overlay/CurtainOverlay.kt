@@ -13,7 +13,7 @@ import com.unreel.BuildConfig
 import com.unreel.R
 
 /**
- * Ekranı tamamen kaplayan opak perde. Reels/Shorts görüntüleyicisi açılınca, "geri" basılıp
+ * Uygulama içeriğini kaplayan opak perde. Reels/Shorts görüntüleyicisi açılınca, "geri" basılıp
  * ekran değişene kadar içeriğin görünmemesi için kullanılır.
  *
  * TYPE_ACCESSIBILITY_OVERLAY: erişilebilirlik servisine özel pencere türü; "diğer uygulamaların
@@ -73,10 +73,13 @@ class CurtainOverlay(private val context: Context) {
         WindowManager.LayoutParams.MATCH_PARENT,
         WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
         // NOT_FOCUSABLE: odak Instagram/YouTube'da kalsın → aktif pencere taranmaya devam eder ve
-        // "geri" hareketi onlara gider. Dokunmaları ise perde yutar (NOT_TOUCHABLE vermiyoruz).
-        // LAYOUT_IN_SCREEN: durum çubuğunun altını da kapla.
+        // "geri" hareketi onlara gider.
+        // NOT_TOUCHABLE: perde sadece GÖRÜNTÜYÜ kapatır, dokunuşları asla yutmaz. Kullanıcı her an
+        // geri / ana ekran / son uygulamalar yapabilmeli: Unreel kimseyi telefonunda hapsetmez.
+        // LAYOUT_IN_SCREEN bilinçli olarak YOK: pencere durum ve gezinme çubuklarının dışında kalsın,
+        // çubuklar görünsün. (Android 11+ davranışı; OPPO/Xiaomi'de doğrulanmalı.)
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
         PixelFormat.OPAQUE,
     )
 
