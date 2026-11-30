@@ -13,6 +13,10 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import com.unreel.BuildConfig
+import com.unreel.block.BlockAction
+import com.unreel.block.BlockController
+import com.unreel.block.HideReason
+import com.unreel.overlay.CurtainOverlay
 import com.unreel.debug.TreeFormatter
 import com.unreel.detection.Detection
 import com.unreel.detection.ScanThrottle
@@ -30,7 +34,7 @@ import com.unreel.screen.TreeSnapshot
  *
  * Akış: olay gelir → [ScanThrottle] ne zaman taranacağına karar verir → sistem aramasıyla aday düğümler
  * alınır → [ScreenMatcher] Reels/Shorts görüntüleyicisini ve sekmeleri bulur → durum değiştiyse loglanır.
- * Bu aşamada sadece tespit var; perde/geri ve sekme kilidi sonraki oturumlarda bu sonucu kullanacak.
+ * Görüntüleyici açıksa [BlockController] perde + otomatik geri kararı verir. Sekme kilidi sonraki oturumda.
  */
 class UnreelAccessibilityService : AccessibilityService() {
 
@@ -44,6 +48,14 @@ class UnreelAccessibilityService : AccessibilityService() {
     /** Son taramanın sonucu: sadece değişiklikleri loglamak için. */
     private var lastPackage: String? = null
     private var lastDetection: Detection? = null
+
+    // Engelleme: karar durum makinesinde, uygulama burada.
+    private val blockController = BlockController()
+    private lateinit var curtain: CurtainOverlay
+    private val checkRunnable = Runnable { runBlockCheck() }
+
+    /** Taramayı tetikleyen ilk olayın zamanı; "olaydan perdeye kaç ms" ölçümü için. */
+    private var triggerEventTime: Long? = null
 
     /** Sadece debug sürümde dolu: adb'den gelen "ağacı dök" isteğini dinler. */
     private var dumpReceiver: BroadcastReceiver? = null
@@ -61,6 +73,7 @@ class UnreelAccessibilityService : AccessibilityService() {
             null
         }
 
+        curtain = CurtainOverlay(this)
         if (BuildConfig.DEBUG) registerDumpReceiver()
     }
 
@@ -73,11 +86,13 @@ class UnreelAccessibilityService : AccessibilityService() {
             // Yeni ekran: beklemeden tara (CLAUDE.md). Planlanmış taramaya gerek kalmaz.
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
                 handler.removeCallbacks(scanRunnable)
+                if (triggerEventTime == null) triggerEventTime = event.eventTime
                 // Debug'da yeni ekranın ağacı da dökülür (ID bulmak için).
                 scan(dumpReason = if (BuildConfig.DEBUG) "ekran=${event.className}" else null)
             }
             // İçerik değişti: çok sık gelir, throttle seyreltir.
             AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED -> {
+                if (triggerEventTime == null) triggerEventTime = event.eventTime
                 throttle.onContentChanged(SystemClock.uptimeMillis())?.let { delay ->
                     handler.postDelayed(scanRunnable, delay)
                 }
@@ -106,9 +121,45 @@ class UnreelAccessibilityService : AccessibilityService() {
             val elapsed = SystemClock.uptimeMillis() - startedAt
 
             report(packageName, detection, search.callCount, elapsed)
+            // Engelleme kararı dökümden ÖNCE: debug dökümü yavaş, perdeyi geciktirmemeli.
+            applyBlockActions(blockController.onDetection(detection.viewerOpen, SystemClock.uptimeMillis()))
             if (dumpReason != null) dump(packageName, NodeSnapshots.snapshot(root), dumpReason)
         } finally {
             NodeSnapshots.recycleIfNeeded(root)
+            triggerEventTime = null
+        }
+    }
+
+    /** Planlanan kontrol: önce güncel durumu tara, sonra durum makinesine sor. */
+    private fun runBlockCheck() {
+        handler.removeCallbacks(scanRunnable)
+        scan()
+        applyBlockActions(blockController.onTimer(SystemClock.uptimeMillis()))
+    }
+
+    /** Durum makinesinin kararlarını uygular. */
+    private fun applyBlockActions(actions: List<BlockAction>) {
+        for (action in actions) {
+            when (action) {
+                BlockAction.ShowCurtain -> {
+                    curtain.show()
+                    val since = triggerEventTime?.let { " olaydan ${SystemClock.uptimeMillis() - it} ms sonra" } ?: ""
+                    Log.i(TAG, "Perde açıldı$since")
+                }
+                is BlockAction.PressBack -> {
+                    performGlobalAction(GLOBAL_ACTION_BACK)
+                    Log.i(TAG, "Geri basıldı (${action.attempt})")
+                }
+                is BlockAction.HideCurtain -> {
+                    curtain.hide()
+                    val reason = if (action.reason == HideReason.CLOSED) "görüntüleyici kapandı" else "süre doldu"
+                    Log.i(TAG, "Perde kaldırıldı ($reason)")
+                }
+                is BlockAction.ScheduleCheck -> {
+                    handler.removeCallbacks(checkRunnable)
+                    handler.postDelayed(checkRunnable, action.delayMs)
+                }
+            }
         }
     }
 
@@ -193,6 +244,8 @@ class UnreelAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
+        // Servis kapanırken ekranda perde kalmamalı.
+        if (::curtain.isInitialized) curtain.hide()
         dumpReceiver?.let { unregisterReceiver(it) }
         dumpReceiver = null
         super.onDestroy()
