@@ -62,7 +62,11 @@ sadece kısa video bölümleri ulaşılamaz hale gelir.
 - **Performans:** `TYPE_WINDOW_CONTENT_CHANGED` çok sık gelir; taramalar seyreltilir (throttle, en fazla 200 ms'de bir).
   Debounce değil: akışta oynayan video olayları hiç susturmaz, debounce taramayı hiç yapmazdı.
   Ekran değişiminde (`TYPE_WINDOW_STATE_CHANGED`) beklemeden taranır.
-- **Temizlik:** Kullanıcı hedef uygulamalardan çıktığında tüm overlay'ler kaldırılır.
+- **Temizlik:** Kullanıcı hedef uygulamalardan çıktığında tüm overlay'ler kaldırılır. Bunun için servis paket
+  filtresiz çalışır: diğer uygulamaların sadece "ekran değişti" olayına bakılır (içerik okunmaz).
+- **Asla hapsetme:** Unreel kullanıcıyı telefonunda asla kilitlememeli. Perde dokunuşları geçirir,
+  sistem çubuklarını kapatmaz ve en fazla 3 sn kalır. Reels'i bir an kaçırmak, telefonu kilitlemekten iyidir.
+  (Shorts küçük pencereye alınınca perdenin takılıp telefonu kilitlediği hatadan çıkan ders.)
 
 ## Aşamalar ve "bitti" tanımları
 

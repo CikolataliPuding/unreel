@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  packageNames: Sistem sadece bu uygulamalardan olay gönderir. Hem pil tasarrufu hem gizlilik:
-  diğer uygulamaların ekran içeriği servise hiç ulaşmaz.
+  packageNames YOK (bilinçli): sekme kilidi ve perde, kullanıcı Instagram/YouTube'dan çıkınca hemen
+  kaldırılmalı. Paket filtresi olsaydı ana ekrana dönüşte servise hiç olay gelmez, kilit ana ekranda kalırdı.
+  Diğer uygulamaların olayları kodda hemen elenir: içerik değişimleri atılır, ekran değişiminde sadece
+  öndeki uygulamanın paket adına bakılır. Başka uygulamaların ekran içeriği okunmaz.
   flagReportViewIds: Olmazsa düğümlerin view ID'leri (getViewIdResourceName) boş gelir.
   flagIncludeNotImportantViews: "önemsiz" işaretli kapsayıcılar da ağaçta görünür; tespit için gerekli olabilir.
 -->
@@ -11,5 +13,4 @@
     android:accessibilityFlags="flagReportViewIds|flagIncludeNotImportantViews"
     android:canRetrieveWindowContent="true"
     android:description="@string/service_description"
-    android:notificationTimeout="100"
-    android:packageNames="com.instagram.android,com.google.android.youtube" />
+    android:notificationTimeout="100" />

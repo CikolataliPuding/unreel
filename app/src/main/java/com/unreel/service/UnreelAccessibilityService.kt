@@ -81,18 +81,24 @@ class UnreelAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         val currentRules = rules ?: return
         val packageName = event.packageName?.toString() ?: return
-        if (packageName !in currentRules.apps) return
+        // Kendi overlay pencerelerimizin olayları: bizi ilgilendirmez.
+        if (packageName == this.packageName) return
+        val isTarget = packageName in currentRules.apps
 
         when (event.eventType) {
             // Yeni ekran: beklemeden tara (CLAUDE.md). Planlanmış taramaya gerek kalmaz.
+            // Hedef DIŞI bir uygulamadan da gelir (servis artık paket filtresiz): kullanıcı ana ekrana
+            // ya da başka uygulamaya geçti mi diye bakmak için. scan() o durumda içerik okumaz,
+            // sadece öndeki uygulamanın paket adına bakıp overlay'leri kaldırır.
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
                 handler.removeCallbacks(scanRunnable)
-                if (triggerEventTime == null) triggerEventTime = event.eventTime
-                // Debug'da yeni ekranın ağacı da dökülür (ID bulmak için).
-                scan(dumpReason = if (BuildConfig.DEBUG) "ekran=${event.className}" else null)
+                if (isTarget && triggerEventTime == null) triggerEventTime = event.eventTime
+                // Debug'da hedef uygulamanın yeni ekranının ağacı da dökülür (ID bulmak için).
+                scan(dumpReason = if (BuildConfig.DEBUG && isTarget) "ekran=${event.className}" else null)
             }
-            // İçerik değişti: çok sık gelir, throttle seyreltir.
+            // İçerik değişti: çok sık gelir, throttle seyreltir. Diğer uygulamalarınki hemen atılır.
             AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED -> {
+                if (!isTarget) return
                 if (triggerEventTime == null) triggerEventTime = event.eventTime
                 throttle.onContentChanged(SystemClock.uptimeMillis())?.let { delay ->
                     handler.postDelayed(scanRunnable, delay)
@@ -124,7 +130,8 @@ class UnreelAccessibilityService : AccessibilityService() {
             report(packageName, detection, search.callCount, elapsed)
             // Engelleme kararı dökümden ÖNCE: debug dökümü yavaş, perdeyi geciktirmemeli.
             applyBlockActions(blockController.onDetection(detection.viewerOpen, SystemClock.uptimeMillis()))
-            if (dumpReason != null) dump(packageName, NodeSnapshots.snapshot(root), dumpReason)
+            // Sadece hedef uygulamalar dökülür: başka bir uygulamanın ekranı asla okunmaz.
+            if (dumpReason != null && appRules != null) dump(packageName, NodeSnapshots.snapshot(root), dumpReason)
         } finally {
             NodeSnapshots.recycleIfNeeded(root)
             triggerEventTime = null
