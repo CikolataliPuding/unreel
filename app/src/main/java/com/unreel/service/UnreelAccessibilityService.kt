@@ -152,7 +152,11 @@ class UnreelAccessibilityService : AccessibilityService() {
                 }
                 is BlockAction.HideCurtain -> {
                     curtain.hide()
-                    val reason = if (action.reason == HideReason.CLOSED) "görüntüleyici kapandı" else "süre doldu"
+                    val reason = when (action.reason) {
+                        HideReason.CLOSED -> "görüntüleyici kapandı"
+                        HideReason.TIMEOUT -> "emniyet süresi doldu"
+                        HideReason.LIMIT -> "üst sınır doldu, bir süre açılmayacak"
+                    }
                     Log.i(TAG, "Perde kaldırıldı ($reason)")
                 }
                 is BlockAction.ScheduleCheck -> {
