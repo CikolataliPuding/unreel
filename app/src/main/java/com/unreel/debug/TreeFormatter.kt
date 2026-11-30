@@ -1,5 +1,7 @@
 package com.unreel.debug
 
+import com.unreel.screen.NodeSnapshot
+
 /**
  * Ağacı insanın okuyabileceği satırlara çevirir. Her düğüm bir satır, girinti derinliği gösterir:
  *
@@ -34,7 +36,7 @@ object TreeFormatter {
         if (node.clickable) parts += "click"
         // Görünmeyen düğümleri atlamıyoruz; ID ararken onlar da işe yarayabilir.
         if (!node.visible) parts += "gizli"
-        parts += node.bounds
+        parts += node.bounds.toString()
         return parts.joinToString(" ")
     }
 

@@ -1,5 +1,7 @@
 package com.unreel.debug
 
+import com.unreel.screen.Bounds
+import com.unreel.screen.NodeSnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -15,7 +17,7 @@ class TreeFormatterTest {
         clickable: Boolean = false,
         visible: Boolean = true,
         children: List<NodeSnapshot> = emptyList(),
-    ) = NodeSnapshot(className, viewId, text, description, "[0,0,10,10]", clickable, visible, children)
+    ) = NodeSnapshot(className, viewId, text, description, Bounds(0, 0, 10, 10), clickable, visible, children)
 
     @Test
     fun `girinti derinligi ve sira korunur`() {

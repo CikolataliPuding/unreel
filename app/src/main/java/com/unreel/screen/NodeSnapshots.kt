@@ -1,4 +1,4 @@
-package com.unreel.debug
+package com.unreel.screen
 
 import android.graphics.Rect
 import android.os.Build
@@ -47,7 +47,7 @@ object NodeSnapshots {
                 viewId = node.viewIdResourceName,
                 text = node.text?.toString(),
                 description = node.contentDescription?.toString(),
-                bounds = "[${rect.left},${rect.top},${rect.right},${rect.bottom}]",
+                bounds = Bounds(rect.left, rect.top, rect.right, rect.bottom),
                 clickable = node.isClickable,
                 visible = node.isVisibleToUser,
                 children = children,

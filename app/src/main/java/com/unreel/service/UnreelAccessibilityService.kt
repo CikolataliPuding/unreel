@@ -10,8 +10,8 @@ import android.os.Build
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import com.unreel.BuildConfig
-import com.unreel.debug.NodeSnapshots
 import com.unreel.debug.TreeFormatter
+import com.unreel.screen.NodeSnapshots
 import com.unreel.rules.Rules
 import com.unreel.rules.RulesException
 import com.unreel.rules.RulesRepository

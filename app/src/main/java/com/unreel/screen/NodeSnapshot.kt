@@ -1,10 +1,11 @@
-package com.unreel.debug
+package com.unreel.screen
 
 /**
  * Ekrandaki tek bir erişilebilirlik düğümünün değişmez kopyası.
+ * Hem hata ayıklama dökümü hem Reels/Shorts tespiti bu kopya üzerinde çalışır.
  *
  * Neden AccessibilityNodeInfo'yu doğrudan kullanmıyoruz? O sınıf bilgisayardaki (JVM) birim
- * testlerinde oluşturulamaz. Ağacı önce bu saf Kotlin sınıfına kopyalayınca, biçimlendirme
+ * testlerinde oluşturulamaz. Ağacı önce bu saf Kotlin sınıfına kopyalayınca, döküm ve tespit
  * mantığını telefonsuz test edebiliyoruz.
  */
 data class NodeSnapshot(
@@ -13,12 +14,18 @@ data class NodeSnapshot(
     val viewId: String?,
     val text: String?,
     val description: String?,
-    /** Ekrandaki konum "[sol,üst,sağ,alt]" biçiminde. */
-    val bounds: String,
+    /** Ekrandaki konum (piksel). */
+    val bounds: Bounds,
     val clickable: Boolean,
     val visible: Boolean,
     val children: List<NodeSnapshot> = emptyList(),
 )
+
+/** Ekran koordinatlarında bir dikdörtgen. Sekme kilidi overlay'i bu sayılarla konumlanacak. */
+data class Bounds(val left: Int, val top: Int, val right: Int, val bottom: Int) {
+    /** Dökümde görünen biçim: "[sol,üst,sağ,alt]". */
+    override fun toString() = "[$left,$top,$right,$bottom]"
+}
 
 /** Bir dökümün sonucu: kök düğüm + kaç düğüm kopyalandığı + sınıra takılıp kesildi mi. */
 data class TreeSnapshot(
