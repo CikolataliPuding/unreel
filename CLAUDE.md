@@ -28,7 +28,7 @@ sadece kısa video bölümleri ulaşılamaz hale gelir.
 |---|---|
 | Hedef uygulamalar | Instagram (`com.instagram.android`) ve YouTube (`com.google.android.youtube`) |
 | Alt menüdeki Reels / Shorts sekmesi | Görünmez ve basılamaz (üstü menü renginde, dokunuşu yutan overlay ile kapalı; renk kural dosyasında) |
-| Reels/Shorts görüntüleyicisi herhangi bir yoldan açılırsa (akış, Keşfet, DM, bildirim, link) | Önce ekran opak perdeyle kapanır, sonra otomatik "geri" basılır |
+| Reels/Shorts görüntüleyicisi herhangi bir yoldan açılırsa (akış, Keşfet, DM, bildirim, link) | Önce siyah "You UNREELed" perdesi ~1,5 sn gösterilir (altı kaydırılamaz), sonra otomatik "geri" basılır |
 | Ana akıştaki Reels gönderileri, YouTube Shorts rafı | Görünmez (üstü kapalı, kaydırmayla birlikte hareket eder) |
 | Uygulamayı kapatma / silme | PIN gerekir; PIN kullanıcıda değil, güvendiği başka birinde durur |
 | PIN kaybolursa | Kurtarma yolu olacak (örn. kilit açma isteği 24 saat sonra geçerli olur) — plan aşamasında netleşecek |
@@ -57,16 +57,18 @@ sadece kısa video bölümleri ulaşılamaz hale gelir.
   Instagram/YouTube güncellenip tespit bozulduğunda yeni APK değil, sadece JSON güncellenir.
 - **Birden fazla sinyal:** Tek bir view ID'ye güvenme. ID + açıklama + metin birlikte kullanılır.
   Türkçe ve İngilizce arayüz birlikte desteklenir.
-- **Hata ayıklama modu:** Debug sürümde ekran ağacı logcat'e yazılır ve overlay'ler renkli görünür.
+- **Hata ayıklama modu:** Debug sürümde ekran ağacı logcat'e yazılır ve overlay'ler renkli görünür
+  (perde hariç: her sürümde siyah, debug'da köşesinde "DEBUG" etiketi).
   Yeni bir arayüz değişikliği bu modla dakikalar içinde incelenebilmeli.
 - **Performans:** `TYPE_WINDOW_CONTENT_CHANGED` çok sık gelir; taramalar seyreltilir (throttle, en fazla 200 ms'de bir).
   Debounce değil: akışta oynayan video olayları hiç susturmaz, debounce taramayı hiç yapmazdı.
   Ekran değişiminde (`TYPE_WINDOW_STATE_CHANGED`) beklemeden taranır.
 - **Temizlik:** Kullanıcı hedef uygulamalardan çıktığında tüm overlay'ler kaldırılır. Bunun için servis paket
   filtresiz çalışır: diğer uygulamaların sadece "ekran değişti" olayına bakılır (içerik okunmaz).
-- **Asla hapsetme:** Unreel kullanıcıyı telefonunda asla kilitlememeli. Perde dokunuşları geçirir ve
-  gezinme çubuklarını kapatmaz; kullanıcı uygulamadan çıkınca hemen kalkar; küçük pencere (resim içinde resim)
-  görüntüleyici sayılmaz. Dokunuş yutan tek overlay sekme örtüsüdür, o da sadece sekmenin dikdörtgeninde.
+- **Asla hapsetme:** Unreel kullanıcıyı telefonunda asla kilitlememeli. Sistem çubukları (geri / ana ekran /
+  son uygulamalar) her zaman açık ve kullanılabilir: perde içerik alanındaki dokunuşları yutar ama alanı çubukların
+  dışı olarak açıkça hesaplanır, çubuklara taşmaz. Kullanıcı uygulamadan çıkınca perde hemen kalkar; küçük pencere
+  (resim içinde resim) görüntüleyici sayılmaz. Sekme örtüsü sadece sekmenin dikdörtgeninde dokunuş yutar.
   (Shorts küçük pencereye alınınca perdenin takılıp telefonu kilitlediği hatadan çıkan ders.)
 
 ## Aşamalar ve "bitti" tanımları
@@ -100,6 +102,7 @@ profildeki Reels sekmesi, YouTube ana sayfa Shorts rafı, dışarıdan açılan 
 - Instagram/YouTube güncellemeleri ve A/B testleri tespiti bozabilir → kural dosyası + hata ayıklama modu
 - Tespit ekran çizildikten sonra yapılır; tam ekran görüntüleyicide bir anlık görüntü olabilir → önce perde, sonra geri
 - Reels doğrudan bir linkten açılırsa geri tuşu uygulamadan çıkarır → kabul edilebilir
+- "You UNREELed" mesajı gösterilirken (~1,5 sn) video perdenin arkasında oynar, sesi duyulabilir → kabul edildi
 - Markaların ayar uygulamaları farklı → PIN koruması birden fazla markada test edilmeli
 - Android 13+: Play Store dışından yüklenen uygulamalarda erişilebilirlik izni "kısıtlı ayar"dır.
   Kurulum rehberinde: Ayarlar → Uygulamalar → Unreel → ⋮ → Kısıtlanmış ayarlara izin ver

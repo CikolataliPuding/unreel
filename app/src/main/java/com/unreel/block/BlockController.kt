@@ -22,16 +22,18 @@ enum class HideReason {
  * Saf Kotlin: zamanı parametre olarak alır, bilgisayarda test edilir.
  *
  * Akış:
- * 1. Görüntüleyici açık görüldü → perde + geri + kısa süre sonra kontrol.
- * 2. Kontrolde hâlâ açık → tekrar geri (en fazla [maxBacks] kez; sonsuz geri döngüsü olmasın).
+ * 1. Görüntüleyici açık görüldü → perde ("You UNREELed"); mesaj [messageMs] boyunca okunsun diye geri hemen basılmaz.
+ * 2. Kontrolde hâlâ açık → geri (en fazla [maxBacks] kez; sonsuz geri döngüsü olmasın).
+ *    Mesaj sırasında kullanıcı kendisi çıktıysa geri basılmaz (uygulamadan atılmasın).
  *    Denemeler bitince perde, görüntüleyici açık kaldıkça kalır (içerik görünmez).
  * 3. Kapandığı görüldü → perde kalkar.
  * 4. [holdMs] boyunca "açık" görülmediyse perde kalkar (emniyet süresi).
  *
- * Perde kullanıcıyı hapsetmez: dokunuşları geçirir ve gezinme çubuklarını kapatmaz (CurtainOverlay),
+ * Perde kullanıcıyı hapsetmez: içerik alanındaki dokunuşları yutar ama sistem çubuklarına taşmaz (CurtainOverlay),
  * kullanıcı uygulamadan çıkınca hemen kalkar (servis), küçük pencere "açık" sayılmaz (ScreenMatcher).
  */
 class BlockController(
+    private val messageMs: Long = 1500,
     private val retryMs: Long = 600,
     private val maxBacks: Int = 3,
     private val holdMs: Long = 1500,
@@ -47,8 +49,8 @@ class BlockController(
             lastOpenAt = now
             if (curtainShown) return emptyList() // zaten ilgileniyoruz; kararı zamanlayıcı verir
             curtainShown = true
-            backs = 1
-            return listOf(BlockAction.ShowCurtain, BlockAction.PressBack(1), BlockAction.ScheduleCheck(retryMs))
+            backs = 0
+            return listOf(BlockAction.ShowCurtain, BlockAction.ScheduleCheck(messageMs))
         }
         if (!curtainShown) return emptyList()
         reset()
