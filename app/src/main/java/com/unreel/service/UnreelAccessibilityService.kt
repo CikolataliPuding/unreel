@@ -137,7 +137,10 @@ class UnreelAccessibilityService : AccessibilityService() {
             // Sekme örtüsü: hedef dışı uygulamada sekme listesi boş → örtüler kalkar.
             tabCover.update(detection.tabs, coverColor(appRules?.tabCover ?: TabCover.DEFAULT))
             // Engelleme kararı dökümden ÖNCE: debug dökümü yavaş, perdeyi geciktirmemeli.
-            applyBlockActions(blockController.onDetection(detection.viewerOpen, SystemClock.uptimeMillis()))
+            // appRules == null: öndeki uygulama hedef değil → kullanıcı çıktı, perde hemen kalksın.
+            applyBlockActions(
+                blockController.onDetection(detection.viewerOpen, SystemClock.uptimeMillis(), inTargetApp = appRules != null)
+            )
             // Sadece hedef uygulamalar dökülür: başka bir uygulamanın ekranı asla okunmaz.
             if (dumpReason != null && appRules != null) dump(packageName, NodeSnapshots.snapshot(root), dumpReason)
         } finally {
@@ -187,7 +190,8 @@ class UnreelAccessibilityService : AccessibilityService() {
                 is BlockAction.HideCurtain -> {
                     curtain.hide()
                     val reason = when (action.reason) {
-                        HideReason.CLOSED -> "görüntüleyici kapandı"
+                        HideReason.CLOSED -> "görüntüleyici kapandı, mesaj gösterildi"
+                        HideReason.LEFT_APP -> "kullanıcı uygulamadan çıktı"
                         HideReason.TIMEOUT -> "emniyet süresi doldu"
                     }
                     Log.i(TAG, "Perde kaldırıldı ($reason)")
