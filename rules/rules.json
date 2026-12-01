@@ -1,8 +1,8 @@
 {
   "_comment": "verified=true: değerler hata ayıklama dökümüyle cihazda görüldü (2026-11-30): OPPO Reno2 Z / Android 11 / TR ve Xiaomi 23090RA98G / Android 13 / EN, iki dilde de aynı. YouTube alt menü düğmelerinin view ID'si yok; tek sinyal açıklama. DİKKAT: YouTube ana sayfasındaki Shorts rafı başlığı da desc=\"Shorts\" taşıyor (tıklanamaz ViewGroup); bu yüzden sekme gruplarında requireClickable=true.",
-  "_comment_tabCover": "tabCover: alt menü rengi (açık/koyu tema). Sekme örtüsü bu renkte çizilir (debug sürümde de), düğme yokmuş gibi görünsün diye menünün gerçek rengi olmalı. Instagram koyu #000000, YouTube koyu #0F0F0F (tam siyah YouTube'da göze batar); açık tema ikisinde de #FFFFFF. YouTube #0F0F0F doğrulanmalı (ekran görüntüsünden renk okunarak).",
+  "_comment_tabCover": "tabCover: alt menü rengi (açık/koyu tema). Sekme örtüsü bu renkte çizilir (debug sürümde de), düğme yokmuş gibi görünsün diye menünün gerçek rengi olmalı. Koyu tema ekran görüntüsünden ölçüldü (OPPO, 2026-12-01): Instagram #0C1014, YouTube #0F0F0F. Açık tema #FFFFFF henüz ölçülmedi, doğrulanmalı.",
   "schemaVersion": 1,
-  "rulesVersion": 4,
+  "rulesVersion": 5,
   "apps": {
     "com.instagram.android": {
       "tab": {
@@ -28,7 +28,7 @@
       },
       "tabCover": {
         "light": "#FFFFFF",
-        "dark": "#000000"
+        "dark": "#0C1014"
       }
     },
     "com.google.android.youtube": {
