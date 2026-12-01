@@ -15,3 +15,6 @@ captures/
 # İmzalama anahtarları asla commit'lenmez
 *.jks
 *.keystore
+
+# Kotlin derleyici önbelleği (Kotlin 2.x)
+.kotlin/
