@@ -3,6 +3,7 @@ package com.unreel.overlay
 import android.content.Context
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.os.Build
 import android.util.Log
 import android.view.Gravity
 import android.view.View
@@ -68,20 +69,30 @@ class CurtainOverlay(private val context: Context) {
         )
     }
 
-    private fun layoutParams() = WindowManager.LayoutParams(
-        WindowManager.LayoutParams.MATCH_PARENT,
-        WindowManager.LayoutParams.MATCH_PARENT,
-        WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-        // NOT_FOCUSABLE: odak Instagram/YouTube'da kalsın → aktif pencere taranmaya devam eder ve
-        // "geri" hareketi onlara gider.
-        // NOT_TOUCHABLE: perde sadece GÖRÜNTÜYÜ kapatır, dokunuşları asla yutmaz. Kullanıcı her an
-        // geri / ana ekran / son uygulamalar yapabilmeli: Unreel kimseyi telefonunda hapsetmez.
-        // LAYOUT_IN_SCREEN bilinçli olarak YOK: pencere durum ve gezinme çubuklarının dışında kalsın,
-        // çubuklar görünsün. (Android 11+ davranışı; OPPO/Xiaomi'de doğrulanmalı.)
-        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
-        PixelFormat.OPAQUE,
-    )
+    private fun layoutParams(): WindowManager.LayoutParams {
+        // Perde sadece sistem çubuklarının dışını kaplar; çubuklar her zaman görünür ve kullanılabilir.
+        val area = SystemBars.contentArea(context, windowManager)
+        return WindowManager.LayoutParams(
+            area.right - area.left,
+            area.bottom - area.top,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            // NOT_FOCUSABLE: odak Instagram/YouTube'da kalsın → aktif pencere taranmaya devam eder ve
+            // "geri" hareketi onlara gider.
+            // Dokunuşları yutar (NOT_TOUCHABLE yok): perde açıkken altındaki Reels kaydırılamaz.
+            // Kullanıcıyı hapsetmez, çünkü pencere çubuklara taşmıyor: geri / ana ekran / son uygulamalar çalışır.
+            // LAYOUT_IN_SCREEN: x/y ekranın sol üst köşesine göre mutlak; alan da öyle hesaplandı.
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.OPAQUE,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = area.left
+            y = area.top
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+    }
 
     private companion object {
         const val TAG = "Unreel"
