@@ -1,5 +1,15 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
+}
+
+// Release imzalama bilgileri repo kökündeki keystore.properties dosyasından okunur.
+// Bu dosya ve anahtarın kendisi ASLA git'e girmez (.gitignore). Şablon: keystore.properties.example.
+// Dosya yoksa release imzasız derlenir: anahtarı olmayan bir bilgisayarda da derleme bozulmasın.
+val keystorePropertiesFile: File = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) keystorePropertiesFile.inputStream().use { load(it) }
 }
 
 android {
@@ -29,9 +39,22 @@ android {
         }
     }
 
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            // Her sürüm AYNI anahtarla imzalanmalı; yoksa telefonlar güncellemeyi kabul etmez.
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 

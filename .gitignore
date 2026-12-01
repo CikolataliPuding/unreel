@@ -18,3 +18,6 @@ captures/
 
 # Kotlin derleyici önbelleği (Kotlin 2.x)
 .kotlin/
+
+# Release imzalama bilgileri (şifreler) asla commit'lenmez
+keystore.properties
