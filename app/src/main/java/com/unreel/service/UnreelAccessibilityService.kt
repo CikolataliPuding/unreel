@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -17,6 +18,7 @@ import com.unreel.block.BlockAction
 import com.unreel.block.BlockController
 import com.unreel.block.HideReason
 import com.unreel.overlay.CurtainOverlay
+import com.unreel.overlay.TabCoverOverlay
 import com.unreel.debug.TreeFormatter
 import com.unreel.detection.Detection
 import com.unreel.detection.ScanThrottle
@@ -24,6 +26,7 @@ import com.unreel.detection.ScreenMatcher
 import com.unreel.rules.Rules
 import com.unreel.rules.RulesException
 import com.unreel.rules.RulesRepository
+import com.unreel.rules.TabCover
 import com.unreel.screen.AccessibilityNodeSearch
 import com.unreel.screen.Bounds
 import com.unreel.screen.NodeSnapshots
@@ -35,7 +38,8 @@ import com.unreel.screen.TreeSnapshot
  *
  * Akış: olay gelir → [ScanThrottle] ne zaman taranacağına karar verir → sistem aramasıyla aday düğümler
  * alınır → [ScreenMatcher] Reels/Shorts görüntüleyicisini ve sekmeleri bulur → durum değiştiyse loglanır.
- * Görüntüleyici açıksa [BlockController] perde + otomatik geri kararı verir. Sekme kilidi sonraki oturumda.
+ * Görüntüleyici açıksa [BlockController] perde + otomatik geri kararı verir; alt menüdeki sekme
+ * [TabCoverOverlay] ile menü rengiyle örtülür.
  */
 class UnreelAccessibilityService : AccessibilityService() {
 
@@ -53,6 +57,7 @@ class UnreelAccessibilityService : AccessibilityService() {
     // Engelleme: karar durum makinesinde, uygulama burada.
     private val blockController = BlockController()
     private lateinit var curtain: CurtainOverlay
+    private lateinit var tabCover: TabCoverOverlay
     private val checkRunnable = Runnable { runBlockCheck() }
 
     /** Taramayı tetikleyen ilk olayın zamanı; "olaydan perdeye kaç ms" ölçümü için. */
@@ -75,6 +80,7 @@ class UnreelAccessibilityService : AccessibilityService() {
         }
 
         curtain = CurtainOverlay(this)
+        tabCover = TabCoverOverlay(this)
         if (BuildConfig.DEBUG) registerDumpReceiver()
     }
 
@@ -128,6 +134,8 @@ class UnreelAccessibilityService : AccessibilityService() {
             val elapsed = SystemClock.uptimeMillis() - startedAt
 
             report(packageName, detection, search.callCount, elapsed)
+            // Sekme örtüsü: hedef dışı uygulamada sekme listesi boş → örtüler kalkar.
+            tabCover.update(detection.tabs, coverColor(appRules?.tabCover ?: TabCover.DEFAULT))
             // Engelleme kararı dökümden ÖNCE: debug dökümü yavaş, perdeyi geciktirmemeli.
             applyBlockActions(blockController.onDetection(detection.viewerOpen, SystemClock.uptimeMillis()))
             // Sadece hedef uygulamalar dökülür: başka bir uygulamanın ekranı asla okunmaz.
@@ -136,6 +144,15 @@ class UnreelAccessibilityService : AccessibilityService() {
             NodeSnapshots.recycleIfNeeded(root)
             triggerEventTime = null
         }
+    }
+
+    /**
+     * Telefon koyu temadaysa koyu, değilse açık menü rengi. Instagram/YouTube varsayılan olarak
+     * sistem temasını izler; uygulama içinden farklı tema seçilmişse renk tutmayabilir (bilinen sınır).
+     */
+    private fun coverColor(cover: TabCover): Int {
+        val nightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        return if (nightMode == Configuration.UI_MODE_NIGHT_YES) cover.dark else cover.light
     }
 
     /**
@@ -266,6 +283,7 @@ class UnreelAccessibilityService : AccessibilityService() {
         handler.removeCallbacksAndMessages(null)
         // Servis kapanırken ekranda perde kalmamalı.
         if (::curtain.isInitialized) curtain.hide()
+        if (::tabCover.isInitialized) tabCover.clear()
         dumpReceiver?.let { unregisterReceiver(it) }
         dumpReceiver = null
         super.onDestroy()

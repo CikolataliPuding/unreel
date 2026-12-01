@@ -27,7 +27,7 @@ sadece kısa video bölümleri ulaşılamaz hale gelir.
 | Konu | Karar |
 |---|---|
 | Hedef uygulamalar | Instagram (`com.instagram.android`) ve YouTube (`com.google.android.youtube`) |
-| Alt menüdeki Reels / Shorts sekmesi | Basılamaz (üstü dokunuşu yutan overlay ile kapalı) |
+| Alt menüdeki Reels / Shorts sekmesi | Görünmez ve basılamaz (üstü menü renginde, dokunuşu yutan overlay ile kapalı; renk kural dosyasında) |
 | Reels/Shorts görüntüleyicisi herhangi bir yoldan açılırsa (akış, Keşfet, DM, bildirim, link) | Önce ekran opak perdeyle kapanır, sonra otomatik "geri" basılır |
 | Ana akıştaki Reels gönderileri, YouTube Shorts rafı | Görünmez (üstü kapalı, kaydırmayla birlikte hareket eder) |
 | Uygulamayı kapatma / silme | PIN gerekir; PIN kullanıcıda değil, güvendiği başka birinde durur |
