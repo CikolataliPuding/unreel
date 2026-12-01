@@ -21,3 +21,6 @@ captures/
 
 # Release imzalama bilgileri (şifreler) asla commit'lenmez
 keystore.properties
+
+# Android Studio sihirbazının ürettiği imzalı APK (Release sayfasına yüklenir, repoya değil)
+app/release/
