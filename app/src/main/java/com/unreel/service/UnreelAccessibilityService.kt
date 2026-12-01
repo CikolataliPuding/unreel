@@ -63,6 +63,9 @@ class UnreelAccessibilityService : AccessibilityService() {
     /** Taramayı tetikleyen ilk olayın zamanı; "olaydan perdeye kaç ms" ölçümü için. */
     private var triggerEventTime: Long? = null
 
+    /** Sıradaki tarama hedef uygulamadan gelen bir olayla mı tetiklendi? (takip taraması kararı için) */
+    private var scanTriggeredByTarget = false
+
     /** Sadece debug sürümde dolu: adb'den gelen "ağacı dök" isteğini dinler. */
     private var dumpReceiver: BroadcastReceiver? = null
 
@@ -99,6 +102,9 @@ class UnreelAccessibilityService : AccessibilityService() {
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
                 handler.removeCallbacks(scanRunnable)
                 if (isTarget && triggerEventTime == null) triggerEventTime = event.eventTime
+                // Hedef uygulamada ekran değişti: pencere geçişi sürüyor olabilir, takip bütçesini doldur.
+                if (isTarget) throttle.onTargetScreenChanged()
+                scanTriggeredByTarget = isTarget
                 // Debug'da hedef uygulamanın yeni ekranının ağacı da dökülür (ID bulmak için).
                 scan(dumpReason = if (BuildConfig.DEBUG && isTarget) "ekran=${event.className}" else null)
             }
@@ -106,6 +112,7 @@ class UnreelAccessibilityService : AccessibilityService() {
             AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED -> {
                 if (!isTarget) return
                 if (triggerEventTime == null) triggerEventTime = event.eventTime
+                scanTriggeredByTarget = true
                 throttle.onContentChanged(SystemClock.uptimeMillis())?.let { delay ->
                     handler.postDelayed(scanRunnable, delay)
                 }
@@ -120,11 +127,25 @@ class UnreelAccessibilityService : AccessibilityService() {
     private fun scan(dumpReason: String? = null) {
         val startedAt = SystemClock.uptimeMillis()
         throttle.onScanned(startedAt)
+        val fromTarget = scanTriggeredByTarget
+        scanTriggeredByTarget = false
 
-        val root = rootInActiveWindow ?: return
+        val root = rootInActiveWindow
+        if (root == null) {
+            // Pencere geçişinde aktif pencere kısa bir an olmayabilir. Eskiden burada sessizce
+            // çıkılıyordu ve perde ~1,5 sn gecikiyordu; artık olay hedef uygulamadan geldiyse tekrar denenir.
+            if (fromTarget) scheduleFollowUp("aktif pencere yok")
+            return
+        }
         try {
             val packageName = root.packageName?.toString()
             val appRules = packageName?.let { rules?.apps?.get(it) }
+            if (appRules != null) {
+                throttle.onSawTarget()
+            } else if (fromTarget) {
+                // Olay hedef uygulamadan geldi ama öndeki pencere başkası (örn. küçük pencere menüsü).
+                scheduleFollowUp("öndeki pencere $packageName")
+            }
             val search = AccessibilityNodeSearch(root)
             val detection = if (appRules != null) {
                 ScreenMatcher.detect(search, appRules, screenBounds())
@@ -162,6 +183,22 @@ class UnreelAccessibilityService : AccessibilityService() {
     private fun screenBounds(): Bounds {
         val metrics = resources.displayMetrics
         return Bounds(0, 0, metrics.widthPixels, metrics.heightPixels)
+    }
+
+    /**
+     * Hedef uygulamayı göremeyen taramadan sonra kısa aralıkla yeniden dene (bütçe [ScanThrottle]'da).
+     * Debug'da sebep loglanır: gecikmelerin pencere geçişinden kaynaklandığını görebilmek için.
+     */
+    private fun scheduleFollowUp(reason: String) {
+        val delay = throttle.onMissedTarget()
+        if (BuildConfig.DEBUG) {
+            Log.d(TAG, "Tarama hedefi göremedi ($reason), takip: ${delay?.let { "$it ms sonra" } ?: "yok, bütçe bitti"}")
+        }
+        if (delay != null) {
+            scanTriggeredByTarget = true
+            handler.removeCallbacks(scanRunnable)
+            handler.postDelayed(scanRunnable, delay)
+        }
     }
 
     /** Planlanan kontrol: önce güncel durumu tara, sonra durum makinesine sor. */

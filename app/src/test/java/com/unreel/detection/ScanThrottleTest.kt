@@ -7,6 +7,31 @@ import org.junit.Test
 class ScanThrottleTest {
 
     @Test
+    fun `ekran degisiminden sonra hedef gorulemezse on kez 100 ms aralikla takip edilir`() {
+        val throttle = ScanThrottle()
+        throttle.onTargetScreenChanged()
+
+        val followUps = List(12) { throttle.onMissedTarget() }
+
+        assertEquals(List(10) { 100L } + listOf(null, null), followUps)
+    }
+
+    @Test
+    fun `butce yokken takip yapilmaz`() {
+        assertNull(ScanThrottle().onMissedTarget())
+    }
+
+    @Test
+    fun `hedef gorulunce butce yeniden dolar`() {
+        val throttle = ScanThrottle()
+        throttle.onTargetScreenChanged()
+        repeat(10) { throttle.onMissedTarget() }
+        throttle.onSawTarget()
+
+        assertEquals(100L, throttle.onMissedTarget())
+    }
+
+    @Test
     fun `ilk olay hemen taranir`() {
         assertEquals(0L, ScanThrottle(200).onContentChanged(now = 1_000))
     }
