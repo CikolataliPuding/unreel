@@ -15,8 +15,6 @@ enum class HideReason {
     CLOSED,
     /** Bir süredir "açık" görülmedi (örn. kullanıcı başka yere geçti). */
     TIMEOUT,
-    /** Kesin üst sınır doldu; perde ne olursa olsun kalkar. */
-    LIMIT,
 }
 
 /**
@@ -26,36 +24,29 @@ enum class HideReason {
  * Akış:
  * 1. Görüntüleyici açık görüldü → perde + geri + kısa süre sonra kontrol.
  * 2. Kontrolde hâlâ açık → tekrar geri (en fazla [maxBacks] kez; sonsuz geri döngüsü olmasın).
+ *    Denemeler bitince perde, görüntüleyici açık kaldıkça kalır (içerik görünmez).
  * 3. Kapandığı görüldü → perde kalkar.
  * 4. [holdMs] boyunca "açık" görülmediyse perde kalkar (emniyet süresi).
- * 5. Perde açıldıktan [limitMs] sonra NE OLURSA OLSUN kalkar ve [cooldownMs] boyunca yeniden açılmaz.
  *
- * 5. kural neden var? Shorts küçük pencerede oynarken perde ana ekranda takılı kaldı ve telefon
- * kullanılamaz hale geldi. İlke: Unreel kullanıcıyı asla hapsetmez; Reels'i bir an kaçırmak,
- * telefonu kilitlemekten her zaman daha iyidir. Bu sınırı hiçbir olay uzatamaz.
+ * Perde kullanıcıyı hapsetmez: dokunuşları geçirir ve gezinme çubuklarını kapatmaz (CurtainOverlay),
+ * kullanıcı uygulamadan çıkınca hemen kalkar (servis), küçük pencere "açık" sayılmaz (ScreenMatcher).
  */
 class BlockController(
     private val retryMs: Long = 600,
     private val maxBacks: Int = 3,
     private val holdMs: Long = 1500,
-    private val limitMs: Long = 3000,
-    private val cooldownMs: Long = 5000,
 ) {
     var curtainShown = false
         private set
     private var backs = 0
-    private var shownAt = 0L
     private var lastOpenAt = 0L
-    private var cooldownUntil = Long.MIN_VALUE
 
     /** Her taramadan sonra çağrılır. */
     fun onDetection(viewerOpen: Boolean, now: Long): List<BlockAction> {
         if (viewerOpen) {
             lastOpenAt = now
             if (curtainShown) return emptyList() // zaten ilgileniyoruz; kararı zamanlayıcı verir
-            if (now < cooldownUntil) return emptyList() // üst sınırdan sonra bekleme süresi
             curtainShown = true
-            shownAt = now
             backs = 1
             return listOf(BlockAction.ShowCurtain, BlockAction.PressBack(1), BlockAction.ScheduleCheck(retryMs))
         }
@@ -71,12 +62,6 @@ class BlockController(
     fun onTimer(now: Long): List<BlockAction> {
         if (!curtainShown) return emptyList()
 
-        val sinceShown = now - shownAt
-        if (sinceShown >= limitMs) {
-            reset()
-            cooldownUntil = now + cooldownMs
-            return listOf(BlockAction.HideCurtain(HideReason.LIMIT))
-        }
         val sinceOpen = now - lastOpenAt
         if (sinceOpen >= holdMs) {
             reset()
@@ -88,8 +73,8 @@ class BlockController(
             backs++
             actions += BlockAction.PressBack(backs)
         }
-        // Bir sonraki kontrol: tekrar deneme, emniyet süresi ve üst sınırdan hangisi önce gelirse.
-        actions += BlockAction.ScheduleCheck(minOf(retryMs, holdMs - sinceOpen, limitMs - sinceShown))
+        // Emniyet süresinin dolacağı anı kaçırmamak için kontrolü ona göre planla.
+        actions += BlockAction.ScheduleCheck(minOf(retryMs, holdMs - sinceOpen))
         return actions
     }
 

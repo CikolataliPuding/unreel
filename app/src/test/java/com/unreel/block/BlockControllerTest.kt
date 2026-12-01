@@ -11,62 +11,7 @@ import org.junit.Test
 
 class BlockControllerTest {
 
-    private fun controller() =
-        BlockController(retryMs = 600, maxBacks = 3, holdMs = 1500, limitMs = 3000, cooldownMs = 5000)
-
-    /** Küçük pencerede oynayan Shorts: her taramada "açık" görünür, geri basmak işe yaramaz. */
-    private fun keepSeeingOpen(c: BlockController, from: Long, until: Long, step: Long = 100): List<BlockAction> {
-        val actions = mutableListOf<BlockAction>()
-        var now = from
-        while (now <= until) {
-            actions += c.onDetection(true, now)
-            actions += c.onTimer(now)
-            now += step
-        }
-        return actions
-    }
-
-    @Test
-    fun `surekli acik gorulse de perde ust sinirda kalkar`() {
-        val c = controller()
-        c.onDetection(true, now = 0)
-
-        val actions = keepSeeingOpen(c, from = 100, until = 3000)
-
-        assertTrue(actions.contains(HideCurtain(HideReason.LIMIT)))
-        assertFalse(c.curtainShown)
-    }
-
-    @Test
-    fun `ust sinirdan sonra bekleme suresince perde acilmaz`() {
-        val c = controller()
-        c.onDetection(true, now = 0)
-        keepSeeingOpen(c, from = 100, until = 3000) // 3000'de kalktı, bekleme 8000'e kadar
-
-        val duringCooldown = keepSeeingOpen(c, from = 3100, until = 7900)
-
-        assertFalse(duringCooldown.contains(ShowCurtain))
-        assertFalse(c.curtainShown)
-    }
-
-    @Test
-    fun `bekleme bitince perde yeniden acilabilir`() {
-        val c = controller()
-        c.onDetection(true, now = 0)
-        keepSeeingOpen(c, from = 100, until = 3000)
-
-        assertEquals(listOf(ShowCurtain, PressBack(1), ScheduleCheck(600)), c.onDetection(true, now = 8000))
-    }
-
-    @Test
-    fun `kontrol ust sinirin dolacagi ana planlanir`() {
-        val c = controller()
-        c.onDetection(true, now = 0)
-        c.onDetection(true, now = 2700)
-
-        // Üst sınıra 200 ms kaldı → kontrol 600 değil 200 ms sonra.
-        assertEquals(ScheduleCheck(200), c.onTimer(now = 2800).last())
-    }
+    private fun controller() = BlockController(retryMs = 600, maxBacks = 3, holdMs = 1500)
 
     @Test
     fun `ilk acilista perde, geri ve kontrol`() {

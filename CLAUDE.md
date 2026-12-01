@@ -64,8 +64,9 @@ sadece kısa video bölümleri ulaşılamaz hale gelir.
   Ekran değişiminde (`TYPE_WINDOW_STATE_CHANGED`) beklemeden taranır.
 - **Temizlik:** Kullanıcı hedef uygulamalardan çıktığında tüm overlay'ler kaldırılır. Bunun için servis paket
   filtresiz çalışır: diğer uygulamaların sadece "ekran değişti" olayına bakılır (içerik okunmaz).
-- **Asla hapsetme:** Unreel kullanıcıyı telefonunda asla kilitlememeli. Perde dokunuşları geçirir,
-  sistem çubuklarını kapatmaz ve en fazla 3 sn kalır. Reels'i bir an kaçırmak, telefonu kilitlemekten iyidir.
+- **Asla hapsetme:** Unreel kullanıcıyı telefonunda asla kilitlememeli. Perde dokunuşları geçirir ve
+  gezinme çubuklarını kapatmaz; kullanıcı uygulamadan çıkınca hemen kalkar; küçük pencere (resim içinde resim)
+  görüntüleyici sayılmaz. Dokunuş yutan tek overlay sekme örtüsüdür, o da sadece sekmenin dikdörtgeninde.
   (Shorts küçük pencereye alınınca perdenin takılıp telefonu kilitlediği hatadan çıkan ders.)
 
 ## Aşamalar ve "bitti" tanımları
