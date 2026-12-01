@@ -2,7 +2,5 @@
 <resources>
     <string name="status_on">Koruma açık</string>
     <string name="status_off">Koruma kapalı. Erişilebilirlik ayarlarından Unreel\'i açın.</string>
-    <string name="open_accessibility_settings">Erişilebilirlik ayarlarını aç</string>
-    <string name="curtain_message">Reels ve Shorts Unreel tarafından engellendi</string>
-    <string name="service_description">Instagram Reels ve YouTube Shorts\'u engeller. Ekranı sadece Instagram ve YouTube içinde okur; diğer uygulamalarda yalnızca hangi uygulamanın önde olduğuna bakar (çıktığınızda engelleme katmanlarını kaldırmak için). Hiçbir veri cihazdan çıkmaz.</string>
+    <string name="open_accessibility_settings">Erişilebilirlik ayarlarını aç</string>    <string name="service_description">Instagram Reels ve YouTube Shorts\'u engeller. Ekranı sadece Instagram ve YouTube içinde okur; diğer uygulamalarda yalnızca hangi uygulamanın önde olduğuna bakar (çıktığınızda engelleme katmanlarını kaldırmak için). Hiçbir veri cihazdan çıkmaz.</string>
 </resources>

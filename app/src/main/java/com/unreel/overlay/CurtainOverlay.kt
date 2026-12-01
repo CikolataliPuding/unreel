@@ -3,6 +3,7 @@ package com.unreel.overlay
 import android.content.Context
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.Typeface
 import android.os.Build
 import android.util.Log
 import android.view.Gravity
@@ -51,14 +52,15 @@ class CurtainOverlay(private val context: Context) {
         }
     }
 
+    /** Siyah zemin, ortada beyaz "You UNREELed". Debug ve release'de aynı görünüm. */
     private fun createView(): View = FrameLayout(context).apply {
-        // Hata ayıklama modunda renkli: perdenin ne zaman açıldığı gözle görülsün (CLAUDE.md).
-        setBackgroundColor(if (BuildConfig.DEBUG) DEBUG_COLOR else Color.BLACK)
+        setBackgroundColor(Color.BLACK)
         addView(
             TextView(context).apply {
                 setText(R.string.curtain_message)
                 setTextColor(Color.WHITE)
-                textSize = 18f
+                textSize = 32f
+                setTypeface(typeface, Typeface.BOLD)
                 gravity = Gravity.CENTER
             },
             FrameLayout.LayoutParams(
@@ -67,6 +69,22 @@ class CurtainOverlay(private val context: Context) {
                 Gravity.CENTER,
             ),
         )
+        // Hata ayıklama modu: perde renkli değil ama debug sürümden geldiği köşedeki etiketten belli.
+        if (BuildConfig.DEBUG) {
+            addView(
+                TextView(context).apply {
+                    text = DEBUG_LABEL
+                    setTextColor(Color.GRAY)
+                    textSize = 12f
+                    setPadding(24, 24, 24, 24)
+                },
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    Gravity.TOP or Gravity.START,
+                ),
+            )
+        }
     }
 
     private fun layoutParams(): WindowManager.LayoutParams {
@@ -96,6 +114,6 @@ class CurtainOverlay(private val context: Context) {
 
     private companion object {
         const val TAG = "Unreel"
-        const val DEBUG_COLOR = 0xFFC2185B.toInt() // macenta
+        const val DEBUG_LABEL = "DEBUG"
     }
 }

@@ -5,6 +5,7 @@
     <string name="status_off">Protection is off. Turn on Unreel in Accessibility settings.</string>
     <string name="open_accessibility_settings">Open Accessibility settings</string>
     <string name="service_label">Unreel</string>
-    <string name="curtain_message">Reels and Shorts are blocked by Unreel</string>
+    <!-- Marka ifadesi, çevrilmez (values-tr içinde karşılığı yok). -->
+    <string name="curtain_message" translatable="false">You UNREELed</string>
     <string name="service_description">Blocks Instagram Reels and YouTube Shorts. Reads the screen only inside Instagram and YouTube; for other apps it only checks which app is in front, to remove its overlays when you leave. Everything stays on this device.</string>
 </resources>
