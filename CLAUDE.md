@@ -57,8 +57,8 @@ sadece kısa video bölümleri ulaşılamaz hale gelir.
   Instagram/YouTube güncellenip tespit bozulduğunda yeni APK değil, sadece JSON güncellenir.
 - **Birden fazla sinyal:** Tek bir view ID'ye güvenme. ID + açıklama + metin birlikte kullanılır.
   Türkçe ve İngilizce arayüz birlikte desteklenir.
-- **Hata ayıklama modu:** Debug sürümde ekran ağacı logcat'e yazılır ve overlay'ler renkli görünür
-  (perde hariç: her sürümde siyah, debug'da köşesinde "DEBUG" etiketi).
+- **Hata ayıklama modu:** Debug sürümde ekran ağacı logcat'e yazılır. Overlay'ler debug'da da gerçek
+  görünümündedir (perde siyah, sekme örtüsü menü rengi); perdenin köşesinde "DEBUG" etiketi olur.
   Yeni bir arayüz değişikliği bu modla dakikalar içinde incelenebilmeli.
 - **Performans:** `TYPE_WINDOW_CONTENT_CHANGED` çok sık gelir; taramalar seyreltilir (throttle, en fazla 200 ms'de bir).
   Debounce değil: akışta oynayan video olayları hiç susturmaz, debounce taramayı hiç yapmazdı.

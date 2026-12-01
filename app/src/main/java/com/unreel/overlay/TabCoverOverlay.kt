@@ -7,7 +7,6 @@ import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
-import com.unreel.BuildConfig
 import com.unreel.screen.Bounds
 
 /**
@@ -41,10 +40,10 @@ class TabCoverOverlay(private val context: Context) {
             val params = layoutParams(bounds)
             try {
                 if (index < views.size) {
-                    views[index].setBackgroundColor(displayColor(color))
+                    views[index].setBackgroundColor(color)
                     windowManager.updateViewLayout(views[index], params)
                 } else {
-                    val view = View(context).apply { setBackgroundColor(displayColor(color)) }
+                    val view = View(context).apply { setBackgroundColor(color) }
                     windowManager.addView(view, params)
                     views += view
                 }
@@ -71,9 +70,6 @@ class TabCoverOverlay(private val context: Context) {
         }
     }
 
-    /** Hata ayıklama modunda yarı saydam camgöbeği: örtünün nerede olduğu gözle görülsün (CLAUDE.md). */
-    private fun displayColor(color: Int) = if (BuildConfig.DEBUG) DEBUG_COLOR else color
-
     private fun layoutParams(bounds: Bounds) = WindowManager.LayoutParams(
         bounds.right - bounds.left,
         bounds.bottom - bounds.top,
@@ -97,6 +93,5 @@ class TabCoverOverlay(private val context: Context) {
 
     private companion object {
         const val TAG = "Unreel"
-        const val DEBUG_COLOR = 0x9900BCD4.toInt() // yarı saydam camgöbeği
     }
 }
