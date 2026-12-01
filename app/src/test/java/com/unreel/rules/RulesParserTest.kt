@@ -61,6 +61,23 @@ class RulesParserTest {
         assertFalse(rules.apps.getValue("p").viewer.requireClickable)
     }
 
+    @Test
+    fun `sekme ortu rengi okunur, yoksa ya da bozuksa varsayilan`() {
+        val rules = RulesParser.parse(
+            """
+            { "schemaVersion": 1, "apps": {
+                "a": { "tabCover": { "light": "#FAFAFA", "dark": "#800F0F0F" } },
+                "b": {},
+                "c": { "tabCover": { "light": "beyaz", "dark": "#12345" } }
+            } }
+            """
+        )
+
+        assertEquals(TabCover(0xFFFAFAFA.toInt(), 0x800F0F0F.toInt()), rules.apps.getValue("a").tabCover)
+        assertEquals(TabCover.DEFAULT, rules.apps.getValue("b").tabCover)
+        assertEquals(TabCover.DEFAULT, rules.apps.getValue("c").tabCover)
+    }
+
     @Test(expected = RulesException::class)
     fun `bozuk JSON hata firlatir`() {
         RulesParser.parse("{ bu json degil")

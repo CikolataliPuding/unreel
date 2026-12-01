@@ -18,7 +18,19 @@ data class AppRules(
     val tab: SignalSet,
     /** Tam ekran Reels / Shorts görüntüleyicisi. */
     val viewer: SignalSet,
+    /** Sekmeyi gizleyen örtünün rengi (uygulamanın alt menü rengi). */
+    val tabCover: TabCover = TabCover.DEFAULT,
 )
+
+/**
+ * Alt menü rengi, açık ve koyu temada ayrı ayrı (ARGB). Uygulamaya özgü bir değer olduğu için
+ * koda değil kural dosyasına yazılır: uygulama rengini değiştirirse sadece JSON güncellenir.
+ */
+data class TabCover(val light: Int, val dark: Int) {
+    companion object {
+        val DEFAULT = TabCover(light = 0xFFFFFFFF.toInt(), dark = 0xFF000000.toInt())
+    }
+}
 
 /**
  * Bir şeyi tanımak için kullanılan sinyaller. Tek bir view ID'ye güvenmemek için
